@@ -16,6 +16,9 @@ services:
     build: .
     ports:
       - "3000:80"
+    volumes:
+      - .:/rails
+      - bundle_cache:/usr/local/bundle
     env_file:
       - .env
     environment:
@@ -28,3 +31,4 @@ services:
 
 volumes:
   postgres_data:
+  bundle_cache:
