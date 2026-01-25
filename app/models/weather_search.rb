@@ -1,0 +1,2 @@
+class WeatherSearch < ApplicationRecord
+end
