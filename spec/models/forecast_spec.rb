@@ -10,7 +10,7 @@ RSpec.describe Forecast, type: :model do
 
       result = Forecast.current_for_zip("90210")
 
-      expect(result.to_a).to eq([new_forecast, old])
+      expect(result.to_a).to eq([ new_forecast, old ])
     end
   end
 

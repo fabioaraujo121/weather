@@ -11,7 +11,7 @@ class Forecast < ApplicationRecord
   end
 
   def time_until_expiry
-    [(expires_at - Time.current).to_i, 0].max
+    [ (expires_at - Time.current).to_i, 0 ].max
   end
 
   CacheResult = Struct.new(:forecast, :from_cache, :error, keyword_init: true) do

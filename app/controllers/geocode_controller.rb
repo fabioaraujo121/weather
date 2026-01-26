@@ -7,12 +7,12 @@ class GeocodeController < ApplicationController
       return render json: { error: "Invalid coordinates" }, status: :bad_request
     end
 
-    results = Geocoder.search([lat, lon])
+    results = Geocoder.search([ lat, lon ])
     result = results.first
 
     if result
       render json: {
-        formatted_address: [result.city, result.state_code, result.postal_code].compact.join(", "),
+        formatted_address: [ result.city, result.state_code, result.postal_code ].compact.join(", "),
         zip_code: result.postal_code,
         city: result.city,
         state: result.state_code

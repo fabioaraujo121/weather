@@ -17,6 +17,6 @@ class CreateForecasts < ActiveRecord::Migration[8.1]
     end
 
     add_index :forecasts, :zip_code
-    add_index :forecasts, [:zip_code, :expires_at]
+    add_index :forecasts, [ :zip_code, :expires_at ]
   end
 end

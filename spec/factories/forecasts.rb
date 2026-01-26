@@ -6,7 +6,7 @@ FactoryBot.define do
     high_temp { rand(60.0..100.0).round(1) }
     low_temp { rand(20.0..60.0).round(1) }
     humidity { rand(20..90) }
-    description { ["Sunny", "Cloudy", "Rainy", "Clear"].sample }
+    description { [ "Sunny", "Cloudy", "Rainy", "Clear" ].sample }
     icon_code { "01d" }
     extended_forecast { [] }
     provider { "OpenWeather" }
