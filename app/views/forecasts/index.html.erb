@@ -1,0 +1,61 @@
+<div class="bg-light min-vh-100 py-5">
+  <div class="container" style="max-width: 600px;">
+
+    <header class="text-center mb-5">
+      <h1 class="fw-bold text-dark mb-2">Weather Forecast</h1>
+      <p class="text-muted">Enter an address or zip code to check the weather</p>
+    </header>
+
+    <%= form_with url: forecast_path, method: :get,
+        data: { controller: "address-form", turbo_frame: "forecast_result" },
+        class: "card shadow-sm mb-4" do |f| %>
+      <div class="card-body p-4">
+        <div class="mb-3">
+          <%= f.label :address, "Location", class: "form-label fw-semibold" %>
+          <div class="input-group">
+            <%= f.text_field :address,
+                value: params[:address],
+                placeholder: "e.g., 10048 or 123 Main St, New York, NY",
+                class: "form-control",
+                data: { address_form_target: "input", action: "input->address-form#validate" },
+                autofocus: true %>
+            <button type="button" class="btn btn-outline-secondary"
+                    data-controller="geolocation"
+                    data-action="geolocation#detect"
+                    title="Use my location">
+              <i class="bi bi-geo-alt"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end">
+          <%= f.submit "Get Forecast",
+              data: { address_form_target: "submit" },
+              class: "btn btn-primary" %>
+        </div>
+      </div>
+    <% end %>
+
+    <%= turbo_frame_tag "forecast_result" do %>
+      <% if @error %>
+        <%= render "forecasts/error", error: @error %>
+      <% end %>
+    <% end %>
+
+    <% if @recent_searches&.any? %>
+      <section class="mt-5">
+        <h6 class="text-muted text-uppercase small mb-3">Recent Searches</h6>
+        <div class="d-flex flex-wrap gap-2">
+          <% @recent_searches.each do |search| %>
+            <%= link_to forecast_path(address: search.zip_code),
+                data: { turbo_frame: "forecast_result" },
+                class: "btn btn-sm btn-outline-secondary rounded-pill" do %>
+              <%= search.city || search.zip_code %><%= ", #{search.state}" if search.state.present? %>
+            <% end %>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+
+  </div>
+</div>

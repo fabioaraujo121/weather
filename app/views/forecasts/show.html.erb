@@ -1,0 +1,43 @@
+<div class="bg-light min-vh-100 py-5">
+  <div class="container" style="max-width: 600px;">
+
+    <header class="text-center mb-5">
+      <h1 class="fw-bold text-dark mb-2">Weather Forecast</h1>
+      <p class="text-muted">Enter an address or zip code to check the weather</p>
+    </header>
+
+    <%= form_with url: forecast_path, method: :get,
+        data: { controller: "address-form", turbo_frame: "forecast_result" },
+        class: "card shadow-sm mb-4" do |f| %>
+      <div class="card-body p-4">
+        <div class="mb-3">
+          <%= f.label :address, "Location", class: "form-label fw-semibold" %>
+          <div class="input-group">
+            <%= f.text_field :address,
+                value: params[:address],
+                placeholder: "e.g., 10048 or 123 Main St, New York, NY",
+                class: "form-control",
+                data: { address_form_target: "input", action: "input->address-form#validate" } %>
+            <button type="button" class="btn btn-outline-secondary"
+                    data-controller="geolocation"
+                    data-action="geolocation#detect"
+                    title="Use my location">
+              <i class="bi bi-geo-alt"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end">
+          <%= f.submit "Get Forecast",
+              data: { address_form_target: "submit" },
+              class: "btn btn-primary" %>
+        </div>
+      </div>
+    <% end %>
+
+    <%= turbo_frame_tag "forecast_result" do %>
+      <%= render "forecasts/forecast_card", forecast: @forecast, location: @location, from_cache: @from_cache %>
+    <% end %>
+
+  </div>
+</div>
