@@ -5,6 +5,7 @@ abort("The Rails environment is running in production mode!") if Rails.env.produ
 require 'rspec/rails'
 require 'webmock/rspec'
 require 'vcr'
+require 'shoulda/matchers'
 
 # Shoulda Matchers
 Shoulda::Matchers.configure do |config|
@@ -25,12 +26,13 @@ VCR.configure do |config|
   config.hook_into :webmock
   config.ignore_localhost = true
   config.configure_rspec_metadata!
-  config.filter_sensitive_data('<OPENWEATHER_KEY>') { Rails.application.credentials.dig(:weather, :openweathermap_api_key) }
-  config.filter_sensitive_data('<WEATHERAPI_KEY>') { Rails.application.credentials.dig(:weather, :weatherapi_api_key) }
 end
 
 # Disable external requests by default
 WebMock.disable_net_connect!(allow_localhost: true)
+
+# Disable host authorization for tests
+Rails.application.config.hosts.clear
 
 begin
   ActiveRecord::Migration.maintain_test_schema!
@@ -43,4 +45,12 @@ RSpec.configure do |config|
   config.use_transactional_fixtures = true
   config.infer_spec_type_from_file_location!
   config.filter_rails_from_backtrace!
+
+  # Clean database before test suite
+  config.before(:suite) do
+    ActiveRecord::Base.connection.tables.each do |table|
+      next if table == 'schema_migrations' || table == 'ar_internal_metadata'
+      ActiveRecord::Base.connection.execute("TRUNCATE TABLE #{table} RESTART IDENTITY CASCADE")
+    end
+  end
 end

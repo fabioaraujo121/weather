@@ -1,39 +1,60 @@
-require "ostruct"
-
 class ForecastsController < ApplicationController
   def index
-    @recent_searches = WeatherSearch.order(created_at: :desc).limit(5)
+    @recent_searches = WeatherSearch.recent.limit(5)
   end
 
   def show
     address = params[:address].to_s.strip
+    force_refresh = params[:refresh] == "true"
 
     if address.blank?
       @error = "Please enter an address or zip code"
       return render :index, status: :unprocessable_entity
     end
 
-    # TODO: Implement geocoding and weather fetching
-    # For now, return mock data to build the UI
-    @location = { zip_code: "90210", city: "Beverly Hills", state: "CA" }
-    @forecast = OpenStruct.new(
-      current_temp: 72.5,
-      feels_like: 70.0,
-      high_temp: 78.0,
-      low_temp: 65.0,
-      humidity: 45,
-      description: "Sunny",
-      icon_code: "01d",
-      extended_forecast: [
-        { date: Date.today.to_s, high: 78, low: 65, description: "Sunny", icon_code: "01d" },
-        { date: (Date.today + 1).to_s, high: 80, low: 66, description: "Clear", icon_code: "01d" },
-        { date: (Date.today + 2).to_s, high: 75, low: 62, description: "Cloudy", icon_code: "03d" },
-        { date: (Date.today + 3).to_s, high: 72, low: 60, description: "Rain", icon_code: "10d" },
-        { date: (Date.today + 4).to_s, high: 74, low: 61, description: "Sunny", icon_code: "01d" }
-      ],
-      expires_at: 25.minutes.from_now,
-      provider: "MockProvider"
+    # Geocode the address
+    geocode_result = Weather::GeocoderService.parse(address)
+
+    unless geocode_result.success?
+      @error = geocode_result.errors.first
+      return render :index, status: :unprocessable_entity
+    end
+
+    @location = geocode_result.data
+
+    # Fetch or retrieve cached forecast
+    cache_result = Forecast.fetch_or_create(
+      zip_code: @location[:zip_code],
+      lat: @location[:lat],
+      lon: @location[:lon],
+      force_refresh: force_refresh
     )
-    @from_cache = false
+
+    if cache_result.success?
+      log_search(address, @location, cache_result)
+      @forecast = cache_result.forecast
+      @from_cache = cache_result.cached?
+
+      respond_to do |format|
+        format.html
+        format.turbo_stream { render turbo_stream: turbo_stream.replace("forecast_result", partial: "forecasts/forecast_card", locals: { forecast: @forecast, location: @location, from_cache: @from_cache }) }
+      end
+    else
+      @error = cache_result.error
+      render :index, status: :unprocessable_entity
+    end
+  end
+
+  private
+
+  def log_search(address, location, cache_result)
+    WeatherSearch.create(
+      original_address: address,
+      zip_code: location[:zip_code],
+      city: location[:city],
+      state: location[:state],
+      provider_used: cache_result.forecast.provider,
+      from_cache: cache_result.cached?
+    )
   end
 end
