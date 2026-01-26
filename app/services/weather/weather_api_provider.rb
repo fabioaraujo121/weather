@@ -10,7 +10,7 @@ module Weather
       raise ConfigurationError, "API key not configured" unless available?
 
       response = http_client.get("#{BASE_URL}/forecast.json") do |req|
-        req.params = { key: api_key, q: zip_code, days: 5, aqi: "no" }
+        req.params = { key: api_key, q: "#{zip_code},US", days: 5, aqi: "no" }
       end
 
       normalize_response(response.body)

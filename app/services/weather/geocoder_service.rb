@@ -24,7 +24,7 @@ module Weather
     private
 
     def geocode_zip(zip_code)
-      results = Geocoder.search(zip_code)
+      results = Geocoder.search("#{zip_code}, USA")
       result = results.first
 
       if result

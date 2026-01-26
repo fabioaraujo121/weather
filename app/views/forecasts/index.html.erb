@@ -1,39 +1,38 @@
-<div class="min-h-screen bg-gradient-to-br from-sky-100 to-blue-200">
-  <div class="container mx-auto px-4 py-12 max-w-2xl">
+<div class="bg-light min-vh-100 py-5">
+  <div class="container" style="max-width: 600px;">
 
-    <header class="text-center mb-10">
-      <h1 class="text-4xl font-bold text-gray-800 mb-2">Weather Forecast</h1>
-      <p class="text-gray-600">Enter an address or zip code to check the weather</p>
+    <header class="text-center mb-5">
+      <h1 class="fw-bold text-dark mb-2">Weather Forecast</h1>
+      <p class="text-muted">Enter an address or zip code to check the weather</p>
     </header>
 
     <%= form_with url: forecast_path, method: :get,
         data: { controller: "address-form", turbo_frame: "forecast_result" },
-        class: "bg-white rounded-2xl shadow-xl p-6 mb-8" do |f| %>
-
-      <div class="mb-4">
-        <%= f.label :address, "Location", class: "block text-sm font-semibold text-gray-700 mb-2" %>
-        <div class="flex gap-2">
-          <%= f.text_field :address,
-              value: params[:address],
-              placeholder: "e.g., 90210 or 123 Main St, New York, NY",
-              class: "flex-1 rounded-xl border-gray-300 border px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent",
-              data: { address_form_target: "input", action: "input->address-form#validate" },
-              autofocus: true %>
-
-          <button type="button"
-                  data-controller="geolocation"
-                  data-action="geolocation#detect"
-                  class="px-4 py-3 bg-gray-100 hover:bg-gray-200 rounded-xl text-gray-600 transition-colors"
-                  title="Use my location">
-            <i class="bi bi-geo-alt"></i>
-          </button>
+        class: "card shadow-sm mb-4" do |f| %>
+      <div class="card-body p-4">
+        <div class="mb-3">
+          <%= f.label :address, "Location", class: "form-label fw-semibold" %>
+          <div class="input-group">
+            <%= f.text_field :address,
+                value: params[:address],
+                placeholder: "e.g., 10048 or 123 Main St, New York, NY",
+                class: "form-control",
+                data: { address_form_target: "input", action: "input->address-form#validate" },
+                autofocus: true %>
+            <button type="button" class="btn btn-outline-secondary"
+                    data-controller="geolocation"
+                    data-action="geolocation#detect"
+                    title="Use my location">
+              <i class="bi bi-geo-alt"></i>
+            </button>
+          </div>
         </div>
-      </div>
 
-      <div class="flex justify-end">
-        <%= f.submit "Get Forecast",
-            data: { address_form_target: "submit" },
-            class: "px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer" %>
+        <div class="d-flex justify-content-end">
+          <%= f.submit "Get Forecast",
+              data: { address_form_target: "submit" },
+              class: "btn btn-primary" %>
+        </div>
       </div>
     <% end %>
 
@@ -44,13 +43,13 @@
     <% end %>
 
     <% if @recent_searches&.any? %>
-      <section class="mt-10">
-        <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">Recent Searches</h2>
-        <div class="flex flex-wrap gap-2">
+      <section class="mt-5">
+        <h6 class="text-muted text-uppercase small mb-3">Recent Searches</h6>
+        <div class="d-flex flex-wrap gap-2">
           <% @recent_searches.each do |search| %>
             <%= link_to forecast_path(address: search.zip_code),
                 data: { turbo_frame: "forecast_result" },
-                class: "px-4 py-2 bg-white/80 hover:bg-white rounded-full text-sm text-gray-700 shadow-sm transition-colors" do %>
+                class: "btn btn-sm btn-outline-secondary rounded-pill" do %>
               <%= search.city || search.zip_code %><%= ", #{search.state}" if search.state.present? %>
             <% end %>
           <% end %>

@@ -3,7 +3,7 @@ require 'rails_helper'
 RSpec.describe Weather::GeocoderService do
   describe ".parse" do
     it "looks up a zip code" do
-      allow(Geocoder).to receive(:search).with("90210").and_return([
+      allow(Geocoder).to receive(:search).with("90210, USA").and_return([
         double(city: "Beverly Hills", state_code: "CA", postal_code: "90210",
                latitude: 34.09, longitude: -118.40)
       ])

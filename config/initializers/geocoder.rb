@@ -2,7 +2,8 @@ Geocoder.configure(
   lookup: :nominatim,
   nominatim: {
     host: "nominatim.openstreetmap.org",
-    use_https: true
+    use_https: true,
+    params: { countrycodes: "us" }
   },
   http_headers: {
     "User-Agent" => "WeatherApp/1.0 (weather-forecast-app)"

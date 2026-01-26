@@ -1,103 +1,97 @@
-<div class="bg-white rounded-2xl shadow-xl overflow-hidden"
+<div class="card shadow-sm"
      data-controller="forecast"
      data-forecast-expires-at-value="<%= forecast.expires_at&.iso8601 %>">
 
-  <!-- Cache Status Banner -->
-  <div class="px-6 py-3 flex items-center justify-between <%= from_cache ? 'bg-amber-50' : 'bg-emerald-50' %>">
-    <div class="flex items-center gap-2">
+  <div class="card-header d-flex justify-content-between align-items-center <%= from_cache ? 'bg-warning-subtle' : 'bg-success-subtle' %>">
+    <div class="d-flex align-items-center gap-2">
       <% if from_cache %>
-        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
+        <span class="badge bg-warning text-dark">
           <i class="bi bi-database me-1"></i> Cached
         </span>
-        <span class="text-sm text-amber-700" data-forecast-target="countdown">
+        <small class="text-muted" data-forecast-target="countdown">
           Expires in ~<%= ((forecast.expires_at - Time.current) / 60).round %> min
-        </span>
+        </small>
       <% else %>
-        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+        <span class="badge bg-success">
           <i class="bi bi-cloud-download me-1"></i> Fresh
         </span>
-        <span class="text-sm text-emerald-700">
-          Just fetched from <%= forecast.provider %>
-        </span>
+        <small class="text-muted">
+          From <%= forecast.provider %>
+        </small>
       <% end %>
     </div>
 
     <%= link_to forecast_path(address: location[:zip_code], refresh: "true"),
         data: { turbo_frame: "forecast_result" },
-        class: "text-sm font-medium text-blue-600 hover:text-blue-800 transition-colors" do %>
+        class: "btn btn-link btn-sm text-decoration-none" do %>
       <i class="bi bi-arrow-clockwise"></i> Refresh
     <% end %>
   </div>
 
-  <!-- Location Header -->
-  <div class="px-6 py-4 border-b border-gray-100">
-    <h2 class="text-2xl font-bold text-gray-800">
+  <div class="card-body">
+    <h5 class="card-title fw-bold">
       <%= location[:city] %><%= ", #{location[:state]}" if location[:state].present? %>
-    </h2>
-    <p class="text-gray-500 text-sm"><%= location[:zip_code] %></p>
-  </div>
+    </h5>
+    <p class="text-muted small mb-4"><%= location[:zip_code] %></p>
 
-  <!-- Current Weather -->
-  <div class="px-6 py-8 flex items-center justify-between">
-    <div>
-      <div class="text-7xl font-extralight text-gray-800">
-        <%= number_with_precision(forecast.current_temp, precision: 0) %><span class="text-4xl">°F</span>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <div class="display-4 fw-light">
+          <%= number_with_precision(forecast.current_temp, precision: 0) %>°F
+        </div>
+        <div class="fs-5 text-muted"><%= forecast.description %></div>
+        <small class="text-muted">
+          Feels like <%= number_with_precision(forecast.feels_like, precision: 0) %>°
+        </small>
       </div>
-      <div class="text-xl text-gray-600 mt-2"><%= forecast.description %></div>
-      <div class="text-sm text-gray-500 mt-1">
-        Feels like <%= number_with_precision(forecast.feels_like, precision: 0) %>°
+      <div class="display-1">
+        <i class="bi bi-<%= weather_emoji(forecast.icon_code) %>"></i>
       </div>
     </div>
 
-    <div class="text-9xl">
-      <i class="bi bi-<%= weather_emoji(forecast.icon_code) %>"></i>
+    <div class="row text-center bg-light rounded p-3 mb-3">
+      <div class="col">
+        <div class="fs-4 fw-bold text-danger">
+          <%= number_with_precision(forecast.high_temp, precision: 0) %>°
+        </div>
+        <small class="text-muted text-uppercase">High</small>
+      </div>
+      <div class="col">
+        <div class="fs-4 fw-bold text-primary">
+          <%= number_with_precision(forecast.low_temp, precision: 0) %>°
+        </div>
+        <small class="text-muted text-uppercase">Low</small>
+      </div>
+      <div class="col">
+        <div class="fs-4 fw-bold text-info">
+          <%= forecast.humidity %>%
+        </div>
+        <small class="text-muted text-uppercase">Humidity</small>
+      </div>
     </div>
-  </div>
 
-  <!-- Stats Grid -->
-  <div class="px-6 py-5 bg-gray-50 grid grid-cols-3 gap-4 text-center">
-    <div>
-      <div class="text-2xl font-bold text-rose-500">
-        <%= number_with_precision(forecast.high_temp, precision: 0) %>°
-      </div>
-      <div class="text-xs text-gray-500 uppercase tracking-wider mt-1">High</div>
-    </div>
-    <div>
-      <div class="text-2xl font-bold text-blue-500">
-        <%= number_with_precision(forecast.low_temp, precision: 0) %>°
-      </div>
-      <div class="text-xs text-gray-500 uppercase tracking-wider mt-1">Low</div>
-    </div>
-    <div>
-      <div class="text-2xl font-bold text-cyan-600">
-        <%= forecast.humidity %>%
-      </div>
-      <div class="text-xs text-gray-500 uppercase tracking-wider mt-1">Humidity</div>
-    </div>
-  </div>
-
-  <!-- 5-Day Forecast -->
-  <% if forecast.extended_forecast.present? %>
-    <div class="px-6 py-5 border-t border-gray-100">
-      <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-4">5-Day Forecast</h3>
-      <div class="grid grid-cols-5 gap-3">
+    <% if forecast.extended_forecast.present? %>
+      <h6 class="text-muted text-uppercase small mt-4 mb-3">5-Day Forecast</h6>
+      <div class="row row-cols-5 g-2 text-center">
         <% forecast.extended_forecast.each do |day| %>
           <% day = day.is_a?(Hash) ? day.with_indifferent_access : day %>
-          <div class="text-center p-3 rounded-xl hover:bg-gray-50 transition-colors">
-            <div class="text-xs font-medium text-gray-500 mb-2">
-              <%= Date.parse(day[:date]).strftime("%a") %>
-            </div>
-            <div class="text-3xl mb-2">
-              <i class="bi bi-<%= weather_emoji(day[:icon_code]) %>"></i>
-            </div>
-            <div class="text-sm">
-              <span class="font-semibold text-rose-500"><%= number_with_precision(day[:high], precision: 0) %>°</span>
-              <span class="text-gray-400 mx-1">/</span>
-              <span class="font-semibold text-blue-500"><%= number_with_precision(day[:low], precision: 0) %>°</span>
+          <div class="col">
+            <div class="p-2 rounded">
+              <div class="small text-muted mb-1">
+                <%= Date.parse(day[:date]).strftime("%a") %>
+              </div>
+              <div class="fs-3 mb-1">
+                <i class="bi bi-<%= weather_emoji(day[:icon_code]) %>"></i>
+              </div>
+              <div class="small">
+                <span class="text-danger fw-semibold"><%= number_with_precision(day[:high], precision: 0) %>°</span>
+                <span class="text-muted">/</span>
+                <span class="text-primary fw-semibold"><%= number_with_precision(day[:low], precision: 0) %>°</span>
+              </div>
             </div>
           </div>
         <% end %>
       </div>
-    </div>
-  <% end %>
+    <% end %>
+  </div>
 </div>
