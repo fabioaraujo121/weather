@@ -18,7 +18,7 @@ RSpec.describe "Forecasts", type: :request do
 
   describe "GET /forecast" do
     before do
-      allow(Weather::GeocoderService).to receive(:parse).and_return(
+      allow(GeocoderService).to receive(:parse).and_return(
         Weather::Result.success(
           data: { zip_code: "90210", city: "Beverly Hills", state: "CA", lat: 34.09, lon: -118.40 },
           provider: "Geocoder"

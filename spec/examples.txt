@@ -1,17 +1,17 @@
 example_id                                              | status | run_time        |
 ------------------------------------------------------- | ------ | --------------- |
-./spec/helpers/forecasts_helper_spec.rb[1:1:1]          | passed | 0.00935 seconds |
-./spec/helpers/forecasts_helper_spec.rb[1:1:2]          | passed | 0.00814 seconds |
-./spec/models/forecast_spec.rb[1:1:1]                   | passed | 0.05854 seconds |
-./spec/models/forecast_spec.rb[1:2:1]                   | passed | 0.01941 seconds |
-./spec/models/forecast_spec.rb[1:2:2]                   | passed | 0.02803 seconds |
-./spec/models/forecast_spec.rb[1:2:3]                   | passed | 0.02644 seconds |
-./spec/models/weather_search_spec.rb[1:1:1]             | passed | 0.06703 seconds |
-./spec/requests/forecasts_spec.rb[1:1:1]                | passed | 0.0644 seconds  |
-./spec/requests/forecasts_spec.rb[1:1:2]                | passed | 0.07755 seconds |
-./spec/requests/forecasts_spec.rb[1:2:1]                | passed | 1.25 seconds    |
-./spec/requests/forecasts_spec.rb[1:2:2]                | passed | 0.07412 seconds |
-./spec/services/weather/geocoder_service_spec.rb[1:1:1] | passed | 0.01309 seconds |
-./spec/services/weather/geocoder_service_spec.rb[1:1:2] | passed | 0.01368 seconds |
-./spec/services/weather/provider_chain_spec.rb[1:1:1]   | passed | 0.04598 seconds |
-./spec/services/weather/provider_chain_spec.rb[1:1:2]   | passed | 0.00604 seconds |
+./spec/helpers/forecasts_helper_spec.rb[1:1:1]          | passed | 0.04979 seconds |
+./spec/helpers/forecasts_helper_spec.rb[1:1:2]          | passed | 0.06074 seconds |
+./spec/models/forecast_spec.rb[1:1:1]                   | passed | 0.33809 seconds |
+./spec/models/weather_search_spec.rb[1:1:1]             | passed | 0.8598 seconds  |
+./spec/requests/forecasts_spec.rb[1:1:1]                | passed | 0.08181 seconds |
+./spec/requests/forecasts_spec.rb[1:1:2]                | passed | 0.23343 seconds |
+./spec/requests/forecasts_spec.rb[1:2:1]                | passed | 0.16696 seconds |
+./spec/requests/forecasts_spec.rb[1:2:2]                | passed | 0.45933 seconds |
+./spec/services/geocoder_service_spec.rb[1:1:1]         | passed | 0.02896 seconds |
+./spec/services/geocoder_service_spec.rb[1:1:2]         | passed | 0.05502 seconds |
+./spec/services/weather/forecast_service_spec.rb[1:1:1] | passed | 0.03363 seconds |
+./spec/services/weather/forecast_service_spec.rb[1:1:2] | passed | 0.04832 seconds |
+./spec/services/weather/forecast_service_spec.rb[1:1:3] | passed | 0.16918 seconds |
+./spec/services/weather/provider_chain_spec.rb[1:1:1]   | passed | 0.03691 seconds |
+./spec/services/weather/provider_chain_spec.rb[1:1:2]   | passed | 0.0499 seconds  |

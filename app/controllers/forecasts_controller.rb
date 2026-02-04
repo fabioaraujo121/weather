@@ -13,7 +13,7 @@ class ForecastsController < ApplicationController
     end
 
     # Geocode the address
-    geocode_result = Weather::GeocoderService.parse(address)
+    geocode_result = GeocoderService.parse(address)
 
     unless geocode_result.success?
       @error = geocode_result.errors.first

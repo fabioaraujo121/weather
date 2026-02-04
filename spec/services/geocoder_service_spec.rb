@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe Weather::GeocoderService do
+RSpec.describe GeocoderService do
   describe ".parse" do
     it "looks up a zip code" do
       allow(Geocoder).to receive(:search).with("90210, USA").and_return([
