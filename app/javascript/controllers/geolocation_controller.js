@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { formatGeolocationError } from "utils/geolocation_errors"
 
 export default class extends Controller {
   detect() {
@@ -42,19 +43,7 @@ export default class extends Controller {
   }
 
   error(err, originalHTML) {
-    let message = "Could not get your location. "
-    switch (err.code) {
-      case err.PERMISSION_DENIED:
-        message += "Location access was denied."
-        break
-      case err.POSITION_UNAVAILABLE:
-        message += "Location information unavailable."
-        break
-      case err.TIMEOUT:
-        message += "Request timed out."
-        break
-    }
-    alert(message)
+    alert(formatGeolocationError(err))
     this.reset(originalHTML)
   }
 

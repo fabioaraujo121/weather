@@ -23,7 +23,7 @@ class ForecastsController < ApplicationController
     @location = geocode_result.data
 
     # Fetch or retrieve cached forecast
-    cache_result = Forecast.fetch_or_create(
+    cache_result = Weather::ForecastService.fetch_or_create(
       zip_code: @location[:zip_code],
       lat: @location[:lat],
       lon: @location[:lon],

@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { formatCountdown } from "utils/time_formatter"
 
 export default class extends Controller {
   static targets = ["countdown"]
@@ -21,17 +22,14 @@ export default class extends Controller {
 
   updateCountdown() {
     const expiresAt = new Date(this.expiresAtValue)
-    const now = new Date()
-    const remaining = Math.max(0, expiresAt - now)
+    const remaining = Math.max(0, expiresAt - new Date())
+    const text = formatCountdown(remaining)
 
-    if (remaining <= 0) {
+    if (text) {
+      this.countdownTarget.textContent = text
+    } else {
       this.countdownTarget.textContent = "Cache expired"
       clearInterval(this.timer)
-      return
     }
-
-    const minutes = Math.floor(remaining / 60000)
-    const seconds = Math.floor((remaining % 60000) / 1000)
-    this.countdownTarget.textContent = `Expires in ${minutes}:${seconds.toString().padStart(2, "0")}`
   }
 }
